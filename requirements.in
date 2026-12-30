@@ -1,0 +1,10 @@
+# What the tool uses directly. requirements.txt pins these and what they need.
+brotli
+fonttools
+numpy
+onnxruntime
+pillow
+PyYAML
+resvg-py
+uharfbuzz
+# requirements-large.txt: torch and transformers as well. requirements-model.txt: for making the small model

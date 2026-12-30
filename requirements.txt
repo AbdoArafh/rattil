@@ -1,0 +1,12 @@
+# What setup.sh installs. The large speech model needs requirements-large.txt as well.
+brotli==1.2.1
+flatbuffers==26.12.11
+fonttools==4.69.1
+numpy==2.5.5
+onnxruntime==1.32.0
+packaging==26.4
+pillow==13.0.0
+protobuf==7.37.1
+PyYAML==6.0.5
+resvg_py==0.6.0
+uharfbuzz==0.57.0

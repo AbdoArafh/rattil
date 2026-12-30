@@ -1,0 +1,6 @@
+/.venv
+/models
+/cache
+/recordings
+__pycache__/
+.ruff_cache/

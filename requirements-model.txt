@@ -1,0 +1,6 @@
+# Only for making the small speech model (.github/workflows/speech-model.yml). Nobody who uses the app needs this.
+ml_dtypes==0.7.0
+numpy==2.5.5
+onnx==1.24.0
+protobuf==7.37.1
+typing_extensions==4.16.0

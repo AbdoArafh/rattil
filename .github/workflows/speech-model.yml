@@ -1,0 +1,22 @@
+# Makes the small speech model from the original one and offers it as a release, where setup.sh gets it.
+# To start it by hand: Actions, Speech model, Run workflow. Needed only after NAME in tilawat/small.py changes.
+name: Speech model
+on: workflow_dispatch
+permissions:
+  contents: write   # to create the release
+jobs:
+  model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -q -r requirements-model.txt
+      - name: Make it, and stop if it is not the one that tilawat/config.py expects
+        run: python -m tilawat make-model
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create speech-1 models/small-1.onnx --title "Speech model" --notes-file docs/speech-model.md --latest=false

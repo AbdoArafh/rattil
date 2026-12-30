@@ -1,0 +1,2 @@
+# For a computer without a good FFmpeg, and to get the same bytes on every computer (setup.sh --exact)
+imageio-ffmpeg==0.8.2
