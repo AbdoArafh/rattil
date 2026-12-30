@@ -59,7 +59,13 @@ say "3/4  Downloading the speech model, the Quran texts and the fonts"
 }
 
 say "4/4  Preparing the video engine"
-.venv/bin/python -c 'from tilawat.render import compile_engine; compile_engine()'
+.venv/bin/python -c 'from tilawat.render import compile_engine; compile_engine()' &
+engine=$! seconds=0
+if [ -t 1 ]; then  # nothing says how far a compiler is, so show that it works
+  while kill -0 "$engine" 2>/dev/null; do printf '\rworking, usually under a minute: %d s ' "$seconds"; sleep 1; seconds=$((seconds + 1)); done
+  printf '\r%-50s\r' ''
+fi
+wait "$engine"
 
 if [ "$menu" = 1 ]; then
   here="$(pwd)"
