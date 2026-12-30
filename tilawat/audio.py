@@ -41,6 +41,8 @@ def loudness(x):
 
 def quiet_level(db):
     real = db[db > -80]  # ignore digital silence
+    if not len(real):
+        return -80.0
     return float(np.percentile(real, 5)) + QUIET_ABOVE_FLOOR
 
 

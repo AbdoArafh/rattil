@@ -3,6 +3,7 @@ import hashlib
 import http.client
 import json
 import os
+import sys
 import time
 import urllib.request
 from concurrent.futures import ProcessPoolExecutor
@@ -68,9 +69,14 @@ def fetch(speech=True):
             continue
         print("downloading", name, flush=True)
         part, source = path.with_name(name + ".part"), Download(url)
-        with open(part, "wb") as f:
-            while block := source.some(1 << 20):
-                f.write(block)
+        try:
+            with open(part, "wb") as f:
+                while block := source.some(1 << 20):
+                    f.write(block)
+        except OSError as e:
+            part.unlink(missing_ok=True)
+            print(f"{name} could not be downloaded: {e}", file=sys.stderr)
+            raise SystemExit(3 if name == small.NAME else 1) from None  # 3: setup.sh then makes it from the original
         source.check(digest)
         part.replace(path)
 

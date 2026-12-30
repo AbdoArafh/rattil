@@ -50,7 +50,13 @@ if [ "$exact" = 0 ] && [[ "$encoders" == *" libx264 "* && "$encoders" == *" libm
 else .venv/bin/python -m pip install --disable-pip-version-check --no-cache-dir -r requirements-ffmpeg.txt; fi
 
 say "3/4  Downloading the speech model, the Quran texts and the fonts"
-.venv/bin/python -m tilawat fetch
+.venv/bin/python -m tilawat fetch || {
+  [ $? = 3 ] || exit 1
+  echo "Making the speech model from the original instead. This downloads 1.3 GB, and keeps 0.4 GB."
+  .venv/bin/python -m pip install --disable-pip-version-check --no-cache-dir -q -r requirements-model.txt
+  .venv/bin/python -m tilawat make-model
+  .venv/bin/python -m tilawat fetch
+}
 
 say "4/4  Preparing the video engine"
 .venv/bin/python -c 'from tilawat.render import compile_engine; compile_engine()'

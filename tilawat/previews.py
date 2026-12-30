@@ -14,6 +14,7 @@ from .progress import track
 OUT = ROOT / "tilawat/ui/previews"
 EXAMPLE = CACHE / "example"
 READER = "اسم القارئ"
+LATER = {"old_stone": 1.4, "rose_domes": 1.4, "olive_branch": 1.4}  # seconds: their lines break elsewhere, and would be caught while they appear
 
 
 def example():
@@ -49,7 +50,7 @@ def make(only=None):
     compile_engine()
     OUT.mkdir(parents=True, exist_ok=True)
     at = example()
-    jobs = [(kind, t[0], at) for kind, ts in json.loads((ROOT / "tilawat/data/templates.json").read_text(encoding="utf-8")).items() for t in ts if only in (None, t[0])]
+    jobs = [(kind, t[0], round(at + LATER.get(t[0], 0), 1)) for kind, ts in json.loads((ROOT / "tilawat/data/templates.json").read_text(encoding="utf-8")).items() for t in ts if only in (None, t[0])]
     with ThreadPoolExecutor(3) as pool:
         for _ in track("previews", pool.map(one, jobs), len(jobs)):
             pass
