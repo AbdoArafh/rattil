@@ -35,7 +35,8 @@ def pick(info, ayahs):
 
 
 def quietest(db, a, b):
-    i, j = round(a / FRAME), max(round(b / FRAME), round(a / FRAME) + 1)
+    i = min(max(0, round(a / FRAME)), len(db) - 1)  # the ayahs can be the very first or last sound of the recording
+    j = max(round(b / FRAME), i + 1)
     return (i + int(db[i:j].argmin())) * FRAME
 
 

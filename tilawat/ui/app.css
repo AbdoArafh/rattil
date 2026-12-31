@@ -77,6 +77,9 @@ bdi{unicode-bidi:isolate}
 .drop.over{outline:4px dashed var(--ask-mark);outline-offset:-14px}
 .field{display:grid;gap:4px}
 .field label{font-weight:700}
+.need{color:var(--bad)}
+.need:empty{display:none}
+[aria-invalid=true]{border-color:var(--bad)!important}
 input[type=text],select{background:var(--bg);border:1.5px solid var(--gone);border-radius:7px;min-height:46px;padding:4px 14px;width:100%}
 select{appearance:none;--arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 9' fill='none' stroke='%23526a6f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 2l5 5 5-5'/%3E%3C/svg%3E");background-image:var(--arrow);background-repeat:no-repeat;background-size:14px 9px;background-position:right 16px center;padding-inline-end:44px}
 [dir=rtl] select{background-position:left 16px center}

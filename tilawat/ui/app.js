@@ -382,6 +382,11 @@ function video() {
   const body = extra => ({kind, template: pick, sound: S.sound, reciter: S.reciter, ayahs: ref, ...extra});
   const make = extra => { try { localStorage.setItem("reciter", S.reciter); } catch { /* not kept */ } return started(call("video/" + encodeURIComponent(r.id), body(extra))).then(() => { S.stillFor = want(); const y = $("#main").scrollTop; draw(); $("#main").scrollTop = y; }); };
   const opt = (k, on) => h("option", {value: String(k), selected: on}, (r.passages.length > 1 ? surah(list[k].surah) + " " : "") + digits(list[k].ayah));
+  const named = () => {
+    if (S.reciter.trim()) return true;
+    const box = $("#reciter"); $("#need").textContent = t("e_reciter"); box.setAttribute("aria-invalid", "true"); box.focus();
+    return false;
+  };
   const redraw = () => { const m = $("#main"), y = m.scrollTop; draw(); m.scrollTop = y; };
   const doing = running() && S.job.recording === r.id && S.job.what === "still";
   return [h(".studio", {},
@@ -395,9 +400,9 @@ function video() {
         h(".field", {}, h("label", {for: "b"}, t("to")), h("select", {id: "b", onchange: e => { S.range = [i, +e.target.value]; redraw(); }}, last.map(k => opt(k, k === j))))),
         h("p", {class: "said quran " + r.riwayah, dir: "rtl", lang: "ar", translate: "no"}, list.slice(i, j + 1).map(a => a.text + " " + String(a.ayah).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d])).join(" ")),
         h(".band", {}, h("p", {}, t("clip", {t: span(clip)})), playButton("clip", media("quran-only.mp3"), list[i].start, list[j].end)), clip > 90 ? h("p.dim", {}, t("long")) : null] : null,
-      h(".field", {}, h("label", {for: "reciter"}, t("reciter")), h("input", {type: "text", id: "reciter", maxLength: 60, value: S.reciter, placeholder: t("reciterHint"), oninput: e => S.reciter = e.target.value})),
+      h(".field", {}, h("label", {for: "reciter"}, t("reciter")), h("input", {type: "text", id: "reciter", maxLength: 60, value: S.reciter, placeholder: t("reciterHint"), required: true, "aria-describedby": "need", oninput: e => { S.reciter = e.target.value; e.target.removeAttribute("aria-invalid"); $("#need").textContent = ""; }}), h("p.need", {id: "need", role: "alert"})),
       h(".band", {}, h("p", {}, t("soundIs", {s: t("v_" + S.sound)})), h("button.link", {onclick: () => { S.step = "sound"; draw(); }}, t("change"))),
-      h("button.main", {disabled: running(), onclick: () => make({})}, t(kind === "wide" ? "makeWide" : "makeVertical")))),
+      h("button.main", {disabled: running(), onclick: () => named() && make({})}, t(kind === "wide" ? "makeWide" : "makeVertical")))),
     h("section.made", {}, h(".band", {style: "margin-bottom:12px"}, h("h2", {}, t("made")), r.videos.length ? h("button.link", {onclick: () => call("reveal/" + encodeURIComponent(r.id), {})}, t("show")) : null),
       r.videos.length ? h("ul", {}, r.videos.map(v => h("li", {}, h("div", {}, h("h3", {}, v.ayahs ? `${t("vertical")}${lang === "ar" ? "،" : ","} ${passage(range(v.ayahs))}` : t("wide")), h("p.dim", {}, look(v), t("mb", {n: digits(Math.max(1, Math.round(v.size / 1e6)))}))),
         h("button.other", {onclick: () => call("reveal/" + encodeURIComponent(r.id), {file: v.file})}, t("watch"))))) : h("p.empty", {}, t("madeNone")))];

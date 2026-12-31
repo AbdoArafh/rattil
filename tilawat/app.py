@@ -309,6 +309,8 @@ def video(name, body):
         raise Refused("missing")
     words = read(path / "words.json")
     reciter = " ".join(str(body.get("reciter", "")).split())[:60]
+    if not reciter and not still:
+        raise Refused("reciter")
     old = read(path / "video.yaml", yaml.safe_load) or {}
     first = next(w for w in words["words"] if w["surah"] and w["surah"] != 1) if any(w["surah"] and w["surah"] != 1 for w in words["words"]) else words["words"][0]
     set_video(path, reciter=reciter, sound=kind_of_sound, **({} if "template" in old else {"template": template if kind == "wide" else "blue_minarets"}),
