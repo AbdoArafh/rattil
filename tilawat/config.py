@@ -49,10 +49,6 @@ FILES = {  # name: (url, sha256)
     "ArefRuqaa-Bold.ttf": (_GF + "arefruqaa/ArefRuqaa-Bold.ttf", "247071015b7eefd63f94d6e47949c5d10294ed31bd432f809ba9a219d93f91bb"),
 }
 
-# The same small model in parts, for as long as the release above is not there. Remove this and the repository once it is.
-SMALL_PARTS = [f"https://raw.githubusercontent.com/AbdoArafh/rattil-models/main/small-1.onnx.{i}" for i in range(4)]
-SMALL_SIZE = 355258381
-
 # Noise remover (DeepFilterNet 0.5.6, MIT or Apache-2.0), one program for each system. Only the one for this computer is downloaded.
 _DF = "https://github.com/Rikorose/DeepFilterNet/releases/download/v0.5.6/deep-filter-0.5.6-"
 _DFS = {  # (system, processor): (name, sha256)

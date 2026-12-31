@@ -11,7 +11,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 
 from . import audio, small
-from .config import CACHE, CHUNK_MAX, CHUNK_MIN, FILES, HOP, MODELS, MODEL_REV, SMALL_PARTS, SMALL_SIZE, SPEECH, WORKERS
+from .config import CACHE, CHUNK_MAX, CHUNK_MIN, FILES, HOP, MODELS, MODEL_REV, SPEECH, WORKERS
 from .progress import report, track
 
 _model = None
@@ -20,10 +20,9 @@ _model = None
 class Download:
     """A file on the internet that is read like an open one. Goes on from the same place when the connection drops."""
 
-    def __init__(self, url, before=0, whole=0):
-        """For one part of a bigger file, `before` is what the parts before it hold, and `whole` is the size of all"""
+    def __init__(self, url):
         self.url, self.done, self.size, self.sha, self.answer = url, 0, 0, hashlib.sha256(), None
-        self.before, self.whole, self.began = before, whole, time.monotonic()
+        self.began = time.monotonic()
 
     def some(self, most):
         for wait in (1, 3, 10, 30, None):
@@ -44,8 +43,8 @@ class Download:
             time.sleep(wait or 0)
         self.done += len(block)
         self.sha.update(block)
-        if (whole := self.whole or self.size) > 2e6:
-            done, speed = self.before + self.done, self.done / max(0.1, time.monotonic() - self.began)
+        if self.size > 2e6:
+            done, whole, speed = self.done, self.size, self.done / max(0.1, time.monotonic() - self.began)
             left = (whole - done) / max(1, speed)
             report("download", done, whole, f"{done / 1e6:.0f} of {whole / 1e6:.0f} MB, {speed / 1e6:.1f} MB/s, {left // 60:.0f}:{left % 60:02.0f} left")
         return block
@@ -73,20 +72,15 @@ def fetch(speech=True):
             continue
         print("downloading", name, flush=True)
         part = path.with_name(name + ".part")
-        for urls in ([url], SMALL_PARTS) if name == small.NAME else ([url],):
-            try:
-                with open(part, "wb") as f:
-                    for u in urls:
-                        source = Download(u, f.tell(), SMALL_SIZE if len(urls) > 1 else 0)
-                        while block := source.some(1 << 20):
-                            f.write(block)
-                break
-            except OSError as e:
-                error = e
-        else:
+        source = Download(url)
+        try:
+            with open(part, "wb") as f:
+                while block := source.some(1 << 20):
+                    f.write(block)
+        except OSError as e:
             part.unlink(missing_ok=True)
-            print(f"{name} could not be downloaded: {error}", file=sys.stderr)
-            raise SystemExit(3 if name == small.NAME else 1)  # 3: setup.sh then makes it from the original
+            print(f"{name} could not be downloaded: {e}", file=sys.stderr)
+            raise SystemExit(3 if name == small.NAME else 1) from None  # 3: setup.sh then makes it from the original
         if audio.sha256(part) != digest:
             part.unlink()
             raise SystemExit(f"{name}: checksum mismatch. Run this again")
