@@ -1,13 +1,13 @@
 {
  "wide": [
-  ["blue_minarets", "مآذن زرقاء", "Blue minarets"], ["golden_dunes", "كثبان ذهبية", "Golden dunes"], ["purple_gold", "بنفسجي وذهبي", "Purple and gold"],
+  ["blue_minarets", "مآذن زرقاء", "Blue minarets"], ["mushaf", "مصحف ثابت", "Still mushaf"], ["golden_dunes", "كثبان ذهبية", "Golden dunes"], ["purple_gold", "بنفسجي وذهبي", "Purple and gold"],
   ["above_clouds", "فوق السحاب", "Above the clouds"], ["mashrabiya", "مشربية", "Mashrabiya"], ["kaaba", "الكعبة", "The Kaaba"],
   ["autumn_swoosh", "غابة الخريف", "Autumn forest"], ["deep_sea", "أعماق البحر", "Deep sea"], ["manuscript", "مخطوط", "Manuscript"],
   ["old_stone", "قباب قديمة", "Old domes"], ["northern_lights", "الشفق القطبي", "Northern lights"], ["rose_domes", "قباب وردية", "Rose domes"],
   ["andalus", "الأندلس", "Andalus"], ["wine_gold", "عنابي وذهبي", "Wine and gold"], ["lone_tree", "شجرة ومجرة", "Lone tree"],
   ["teal_sky", "سماء فيروزية", "Teal sky"], ["rain", "مطر", "Rain"], ["pearls", "لآلئ", "Pearls"], ["meadow", "مرج أخضر", "Meadow"],
   ["olive_branch", "غصن زيتون", "Olive branch"], ["violet_arch", "عقد بنفسجي", "Violet arch"], ["valley", "الوادي", "The valley"],
-  ["hujurat", "حجرات المدينة", "Rooms of Madinah"], ["voyage", "سفينة الفجر", "Ship at dawn"], ["mushaf", "مصحف ثابت", "Still mushaf"]
+  ["hujurat", "حجرات المدينة", "Rooms of Madinah"], ["voyage", "سفينة الفجر", "Ship at dawn"]
  ],
  "vertical": [
   ["rain_glass", "مطر على الزجاج", "Rain on glass"], ["moonlit", "ضوء القمر", "Moonlit"], ["mushaf_page", "صفحة المصحف", "Mushaf page"],

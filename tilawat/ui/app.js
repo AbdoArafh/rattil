@@ -1,6 +1,7 @@
 "use strict";
 let lang = "ar";
 try { lang = localStorage.getItem("lang") || "ar"; } catch { /* the window may not keep anything */ }
+const LIGHT = "mushaf";  // the lossless template, for small files
 const S = {about: null, id: null, rec: null, step: "review", draft: null, job: null, seen: null, kind: "wide", pick: {}, sound: null, reciter: null, range: null, still: null, open: new Set(), riwayah: "hafs", upload: null};
 const $ = s => document.querySelector(s);
 
@@ -391,10 +392,11 @@ function video() {
   const doing = running() && S.job.recording === r.id && S.job.what === "still";
   return [h(".studio", {},
     h("section", {}, h(".band", {}, h("div", {}, h("h2", {}, t(kind)), h("p.dim", {}, t(kind + "Note"))), h(".switch", {role: "group"}, ["wide", "vertical"].map(k => h("button", {"aria-pressed": String(k === kind), onclick: () => { S.kind = k; draw(); }}, t(k))))),
-      h(".gallery." + kind, {}, T.map(x => h("button", {"aria-pressed": String(x[0] === pick), onclick: () => { S.pick[kind] = x[0]; redraw(); }}, h("img", {src: `/ui/previews/${x[0]}.jpg`, alt: "", loading: "lazy"}), name(x))))),
+      h(".gallery." + kind, {}, T.map(x => h("button", {"aria-pressed": String(x[0] === pick), onclick: () => { S.pick[kind] = x[0]; redraw(); }}, h("img", {src: `/ui/previews/${x[0]}.jpg`, alt: "", loading: "lazy"}), name(x), x[0] === LIGHT ? h("span.tag", {}, t("light")) : null)))),
     h("section.desk", {},
       h("figure", {class: kind}, h("img", {src: still || `/ui/previews/${pick}.jpg`, alt: name(T.find(x => x[0] === pick) || T[0])})),
       h(".band", {}, h("h3", {}, name(T.find(x => x[0] === pick) || T[0])), h("button.link", {disabled: running(), onclick: () => make({still: true})}, t("tryIt"))),
+      pick === LIGHT ? h("p.dim", {}, t("lightNote")) : null,
       doing ? bar(S.job.part, t("w_still")) : null,
       kind === "vertical" ? [h(".two", {}, h(".field", {}, h("label", {for: "a"}, t("from")), h("select", {id: "a", onchange: e => { S.range = [+e.target.value, Math.max(+e.target.value, j)]; redraw(); }}, [...list.keys()].map(k => opt(k, k === i)))),
         h(".field", {}, h("label", {for: "b"}, t("to")), h("select", {id: "b", onchange: e => { S.range = [i, +e.target.value]; redraw(); }}, last.map(k => opt(k, k === j))))),
