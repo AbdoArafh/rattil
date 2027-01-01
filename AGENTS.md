@@ -7,7 +7,7 @@ The scripts do the work. Your job is the judgement: check what `review` suggests
 
 - Keep the first Al-Fatiha, with its "Ameen", and everything recited after it in each rak'ah.
 - Cut every later Al-Fatiha, with its "Ameen".
-- Cut takbirs, ruku' and sujud, tashahhud, salam, qunut and other du'a, the isti'adha, adhan, iqama, talking and long silences.
+- Cut takbirs, ruku' and sujud, tashahhud, salam, qunut and other du'a, the isti'adha (unless the user wants it kept), adhan, iqama, talking and long silences.
 - Keep phrases the reciter repeats.
 - If anything else comes up (sujud tilawah, a mistake that is corrected, a missing part), ask the owner.
 
@@ -16,7 +16,8 @@ The scripts do the work. Your job is the judgement: check what `review` suggests
 1. Run `review`, which suggests a plan, and `analyze`, and read its table. `analysis.json` lists rough words for each phrase, with `cut_before`, the quietest
    moment before each word. A takbir often follows the last ayah closely and is inside the same phrase.
 2. Work out the exact ayahs. The model's letters are rough, so check them against the Quran text: the ayahs should run in
-   order without gaps. List the Basmala (`"1:1"`) only if it is heard.
+   order without gaps. What is said before a surah belongs to that surah: `"114:basmala"`, and `"114:taawwudh"` if the
+   isti'adha is kept. List the Basmala (there, or `"1:1"` in al-Fatiha) only if it is heard.
 3. Correct `keep` and `cut` in `review.json` and run `plan`, or write `plan.yaml` yourself in the same layout. Always quote ayah references, because YAML
    reads `12:100` as a number. Get `original_sha256` from `analysis.json`.
    If the owner names a riwayah, set `riwayah` and use its own ayah numbers. Check it by sound at a few words where it differs.

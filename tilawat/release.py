@@ -30,7 +30,7 @@ def videos(folder):
     """[(file, name to download it as, title)] of the finished videos. Samples and trials are left out."""
     info, cfg = (json.loads((folder / "words.json").read_text(encoding="utf-8")), yaml.safe_load((folder / "video.yaml").read_text(encoding="utf-8")))
     riwayah = info.get("riwayah", "hafs")
-    ayahs = sorted({(w["surah"], w["ayah"]) for w in info["words"] if w["surah"] and w["surah"] != 1})
+    ayahs = sorted({(w["surah"], w["ayah"]) for w in info["words"] if w["surah"] and w["surah"] != 1 and w["ayah"] > 0})
     if len({s for s, _ in ayahs}) != 1:
         raise SystemExit("only recordings with one surah after al-Fatiha are supported")
     s, a, b = ayahs[0][0], ayahs[0][1], ayahs[-1][1]

@@ -18,6 +18,7 @@ def surah_title(s):
 
 
 def juz_title(s, a, riwayah="hafs"):
+    a = max(a, 1)  # what is said before a surah is in the place of its first ayah
     if riwayah == "warsh":  # its mushaf divides the hizb differently, so only the hizb is shown
         juz, hizb = riwayat.warsh_place(s, a)
         return "الجزء " + ORDINALS[juz - 1].replace("_", " "), "الحزب " + str(hizb).translate(DIGITS)
@@ -37,7 +38,10 @@ def dress(words, font, riwayah="hafs"):
     for w in words:
         if w["type"] != "quran":
             continue
-        if font == "madina":
+        if w["ayah"] < 1:  # the Basmala and the isti'adha have no number
+            s, a, n, shown, _ = quran.opening(w["ayah"], riwayah)[w["word"] - 1]
+            w["shape"], w["mark"] = quran.drawn(s, a)[0][n - 1] if font == "madina" else shown, None
+        elif font == "madina":
             shapes, w["mark"] = quran.drawn(w["surah"], w["ayah"])
             w["shape"] = shapes[w["word"] - 1]
         else:
@@ -62,7 +66,7 @@ def runs(words):
             cur.append(w["shape"])
         else:
             out.append((w["shape"], False))
-        if w["last"]:
+        if w["last"] and w["mark"]:
             flush()
             out.append((w["mark"], True))
     flush()
@@ -72,7 +76,7 @@ def runs(words):
 def word_width(w):
     """One word, with the ayah number if it is the last"""
     n = text.outline(w["shape"])[1]
-    return n + (space(w) + text.outline(w["mark"], "quran", True)[1] if w["last"] else 0)
+    return n + (space(w) + text.outline(w["mark"], "quran", True)[1] if w["last"] and w["mark"] else 0)
 
 
 def line_width(words):
@@ -94,7 +98,7 @@ def split(words, most):
             w = sum(widths[i:j]) - space(last)
             if w > most and i < j - 1:
                 break
-            if words[i]["surah"] != last["surah"]:
+            if words[i]["surah"] != last["surah"] or words[i]["ayah"] < 1 and words[i]["ayah"] != last["ayah"]:  # the Basmala has its own line
                 break
             slack = 1 - w / most
             cost = slack ** 2 * 2 + bad + (0 if last["last"] else 0.25 if stop else 1.6) + (1.5 if j - i < 3 and j < len(words) else 0)

@@ -64,16 +64,42 @@ def ayah(s, a):
     return tuple((s, a, n, x, y) for n, (x, y) in enumerate(reversed(out), 1))
 
 
+BASMALA, TAAWWUDH = 0, -1  # the "ayah" of what is said before a surah. They belong to it, without a number
+
+
+@cache
+def opening(which, riwayah="hafs"):
+    """Where the words of the Basmala or the isti'adha are written in the Quran: [(surah, ayah, word number, Uthmani word, plain spelling)]"""
+    if riwayah == "warsh":  # its first ayah is "al-hamdu"
+        said = riwayat.ayah(2, 66, riwayah)
+        basmala = riwayat.ayah(27, 30, riwayah)[4:8]
+    else:
+        said = ayah(2, 67)  # the word is the same in both
+        basmala = riwayat.ayah(1, 1, riwayah)
+    if which == BASMALA:
+        out = basmala
+    else:
+        out = [w for w in said if letters(w[3]) == "اعوذ"] + list(riwayat.ayah(16, 98, riwayah)[4:8])
+    return [(s, a, n, t.replace("\u08cc", ""), p) for s, a, n, t, p in out]  # without the mark to stop
+
+
 def words(items, riwayah="hafs"):
-    """Expand plan items such as "1:2-7", "12:58" or "ameen"."""
+    """Expand plan items such as "1:2-7", "12:58", "ameen", and "114:basmala" or "114:taawwudh" for what is said before a surah."""
     out = []
-    for item in items:
+    items = list(map(str, items))
+    for i, item in enumerate(items):
+        if item == "1:1" and i + 1 < len(items) and re.match(r"(?!1:)\d+:", items[i + 1]):  # plans made before there was "114:basmala"
+            item = items[i + 1].split(":")[0] + ":basmala"
+        if m := re.fullmatch(r"(\d+):(basmala|taawwudh)", item):
+            a = BASMALA if m[2] == "basmala" else TAAWWUDH
+            out += [(int(m[1]), a, n, t, p) for n, (_, _, _, t, p) in enumerate(opening(a, riwayah), 1)]
+            continue
         if item == "ameen":
             out.append(AMEEN)
             continue
         m = re.fullmatch(r"(\d+):(\d+)(?:-(\d+))?", str(item))
         if not m:
-            raise ValueError(f'bad content {item!r}: use "surah:ayah", "surah:from-to" or "ameen", in quotes')
+            raise ValueError(f'bad content {item!r}: use "surah:ayah", "surah:from-to", "surah:basmala", "surah:taawwudh" or "ameen", in quotes')
         s, a, b = int(m[1]), int(m[2]), int(m[3] or m[2])
         for n in range(a, b + 1):
             out += riwayat.ayah(s, n, riwayah)

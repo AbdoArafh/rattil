@@ -26,6 +26,8 @@ def pick(info, ayahs):
     at = [i for i, w in enumerate(all_words) if w["surah"] == s and a <= w["ayah"] <= b]
     if {all_words[i]["ayah"] for i in at} != set(range(a, b + 1)):
         raise SystemExit(f"{ayahs} is not all in this recording")
+    while a == 1 and at[0] and all_words[at[0] - 1]["surah"] == s and all_words[at[0] - 1]["ayah"] < 1:  # with the Basmala and isti'adha before the surah
+        at.insert(0, at[0] - 1)
     words = all_words[at[0]:at[-1] + 1]
     if len(words) != len(at):
         raise SystemExit(f"{ayahs} was not recited in one go")
@@ -127,7 +129,7 @@ def short(path, still=None, template=None, font=None, labels=None, kind=None):
                     w = page[q]
                     x_em -= sizes[q]
                     parts = [(w["shape"], False, sizes[q] - text.outline(w["shape"])[1])]
-                    if w["last"]:
+                    if w["last"] and w["mark"]:
                         parts.append((w["mark"], True, 0.0))
                     for kind in ("waiting", "said", "now"):
                         svg, iw, ih, ix, iy = look.word(parts, sizes[q], x_em, r - (len(rows) - 1) / 2, kind)

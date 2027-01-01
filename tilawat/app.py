@@ -128,7 +128,7 @@ def passages(contents):
     """[{surah, from, to}] after al-Fatiha, from plan items"""
     out = []
     for item in contents:
-        if item != "ameen" and not item.startswith("1:"):
+        if re.fullmatch(r"(?!1:)\d+:\d+(-\d+)?", item):
             s, r = item.split(":")
             a, _, b = r.partition("-")
             if out and out[-1]["surah"] == int(s) and out[-1]["to"] + 1 == int(a):
@@ -176,7 +176,7 @@ def edge_words(content, riwayah):
 def details(name):
     path = folder(name)
     out = summary(path)
-    look, cfg, words = read(path / "review.json"), read(path / "video.yaml", yaml.safe_load) or {}, read(path / "words.json")
+    look, cfg, words = auto.openings(read(path / "review.json")), read(path / "video.yaml", yaml.safe_load) or {}, read(path / "words.json")
     src = path / "original.mp3"
     out["shape"], out["duration"] = shape(src, src.stat().st_mtime)
     out["video"] = {"reciter": cfg.get("reciter", ""), "template": cfg.get("template", ""), "sound": cfg.get("sound") or ("original" if cfg else "")}
@@ -189,9 +189,14 @@ def details(name):
         out["kept"] = [[s["source_start"], s["source_end"]] for s in words["segments"]]
     if words and out["state"] == "ready":
         out["length"] = words["duration"]
-        ayahs = {}
+        ayahs, before = {}, []
         for w in words["words"]:
-            if w["type"] == "quran":
+            if w["type"] == "quran" and w["ayah"] < 1:  # said before the surah: goes with its first ayah, as in short.pick
+                before.append(w)
+            elif w["type"] == "quran":
+                if before and (w["surah"], w["ayah"]) == (before[-1]["surah"], 1) and (w["surah"], 1) not in ayahs:
+                    ayahs[w["surah"], 1] = {"surah": w["surah"], "ayah": 1, "start": before[0]["start"], "text": [b["text"] for b in before if not b["repeat"]]}
+                before = []
                 a = ayahs.setdefault((w["surah"], w["ayah"]), {"surah": w["surah"], "ayah": w["ayah"], "start": w["start"], "text": []})
                 a["end"] = w["end"]
                 if not w["repeat"]:
@@ -266,7 +271,7 @@ def listen(name, riwayah):
 def choose(name, body):
     """Save the answers of the review"""
     path = folder(name)
-    info = read(path / "review.json")
+    info = auto.openings(read(path / "review.json"))
     if not info or len(body["segments"]) != len(info["segments"]) or len(body["repeats"]) != len(info["repeats"]):
         raise Refused("missing")
     at = 0.0

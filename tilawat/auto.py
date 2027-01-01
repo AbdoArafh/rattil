@@ -303,16 +303,11 @@ def review(folder, riwayah="hafs"):
             row |= {"content": ["1:1-7" if riwayah == "warsh" else "1:2-7"], "keep": not again, "again": again}
             if out and out[-1]["kind"] == "basmala" and row["from"] - out[-1]["to"] < 5:
                 row["from"] = out.pop()["from"]
-                if riwayah != "warsh":
-                    row["content"] = ["1:1-7"]
+                row["content"] = ["1:basmala", "1:1-7"] if riwayah == "warsh" else ["1:1-7"]  # Warsh does not count it
         elif e["name"] == "ameen":
             row |= {"content": ["ameen"], "keep": out[-1]["keep"]}
         out.append(row)
 
-    # A Basmala is kept when a surah follows it
-    for x, y in zip(out, out[1:]):
-        if x["kind"] == "basmala" and y["kind"] == "quran" and y["from"] - x["to"] < 5 and riwayah != "warsh":
-            x |= {"keep": True, "content": ["1:1"]}
     # Loud stretches that fit nothing
     whole, at = [], 0.0
     for x in [*out, None]:
@@ -326,8 +321,21 @@ def review(folder, riwayah="hafs"):
             whole.append(x)
             at = x["to"]
     info = {"original_sha256": audio.sha256(src), "riwayah": riwayah, "duration": round(len(db) * FRAME, 2), "segments": whole}
+    openings(info)
     info["repeats"] = repeats(info, prob)
     save(folder, info)
+    return info
+
+
+def openings(info):
+    """Say which surah each Basmala and isti'adha belongs to. A Basmala is suggested to stay, and an isti'adha to go, but the user can keep it."""
+    for x, y in reversed(list(zip(info["segments"], info["segments"][1:])) if info else []):
+        if x["kind"] not in ("basmala", "taawwudh") or not y.get("content") or y.get("again") or y["from"] - x["to"] >= 5 or y["kind"] == "ameen":
+            continue
+        first = y["content"][0].split(":")[0]
+        if "content" not in x and x["kind"] == "basmala":
+            x["keep"] = True
+        x["content"] = [f"{first}:{x['kind']}"]  # also in place of the "1:1" of older reviews
     return info
 
 
@@ -377,7 +385,7 @@ def keep(info):
             s, a = map(int, x["ayah"].split(":"))
             before, after = [], []
             for item in k["content"]:
-                if item == "ameen" or not item.startswith(f"{s}:"):
+                if not item.startswith(f"{s}:") or not item[-1].isdigit():
                     (after if after else before).append(item)
                     continue
                 first, _, last = item.split(":")[1].partition("-")
@@ -398,7 +406,7 @@ def keep(info):
 
 
 def plan(folder):
-    info = json.loads((folder / "review.json").read_text(encoding="utf-8"))
+    info = openings(json.loads((folder / "review.json").read_text(encoding="utf-8")))
     out = {"original_sha256": info["original_sha256"], "riwayah": info["riwayah"], "keep": keep(info)}
     if not out["keep"]:
         raise SystemExit("nothing is marked to keep")

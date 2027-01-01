@@ -300,7 +300,8 @@ const span2 = (a, b) => h("span.time.dim", {}, h("bdi", {}, clock(a)), " – ", 
 function label(x) {
   if (x.kind === "quran") return x.content.map(c => { const [s, r] = c.split(":"), [a, b] = r.split("-").map(Number); return passage({surah: +s, from: a, to: b || a}); }).join(" · ");
   if (x.kind === "fatiha") return t(x.again ? "k_again" : "k_fatiha");
-  return t("k_" + x.kind);
+  const of = ["basmala", "taawwudh"].includes(x.kind) && x.content ? surah(+x.content[0].split(":")[0]) : "";
+  return t("k_" + x.kind) + (of ? (lang === "ar" ? "، " : ", ") + of : "");
 }
 function choice(on, yes, no, set) {
   return h(".switch", {role: "group"}, h("button", {type: "button", "aria-pressed": String(on), onclick: () => set(true)}, yes), h("button.no", {type: "button", "aria-pressed": String(!on), onclick: () => set(false)}, no));
@@ -320,7 +321,7 @@ function review() {
       h("ul.inner", {}, list.map(x => h("li", {}, playButton("s" + x.from, src, x.from, x.to), h("span", {}, label(x)), span2(x.from, x.to)))))));
   };
   for (const x of D.segments) {
-    if (!x.keep && !question(x) && !["quran", "fatiha", "ameen"].includes(x.kind)) { quiet.push(x); continue; }
+    if (!x.keep && !question(x) && !x.content) { quiet.push(x); continue; }
     if (x.kind === "ameen" && !x.keep) { quiet.push(x); continue; }
     flush();
     const q = question(x), id = "e" + x.kind + D.segments.indexOf(x);

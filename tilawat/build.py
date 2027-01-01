@@ -97,7 +97,7 @@ def srt(words):
             groups.append([w])
     return "\n".join("%d\n%s --> %s\n%s\n" % (
         i, stamp(g[0]["start"]), stamp(g[-1]["end"]),
-        " ".join(w["text"] for w in g) + (f" ({g[0]['ayah']})" if g[0]["ayah"] else "")) for i, g in enumerate(groups, 1))
+        " ".join(w["text"] for w in g) + (f" ({g[0]['ayah']})" if (g[0]["ayah"] or 0) > 0 else "")) for i, g in enumerate(groups, 1))
 
 
 def build(folder):
