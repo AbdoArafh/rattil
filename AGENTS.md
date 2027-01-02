@@ -68,6 +68,7 @@ The scripts do the work. Your job is the judgement: check what `review` suggests
 - Suggest passages with a complete meaning, ideally 20-45 seconds and at most 60. The meaning decides, not the length.
   Let the owner choose.
 - Write `recordings/<name>/shorts/<surah>-<ayahs>.yaml`, then run `short` on it. It prints every screen with its word numbers.
+  A short of one ayah holds one whole recitation of it, even if the reciter started it again; a short of several ayahs holds everything between them.
 - Set `phrases` so that no screen breaks the meaning, such as separating "la" from its verb. Aim for 2-5 words on a screen.
   Use word numbers, never typed Quran text. A screen never mixes two ayahs.
 - The templates are listed in the README. Any of them works with any passage. Change `template` in the short's file, or add `--template <name>` to try one; that writes a separate video.

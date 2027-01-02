@@ -16,6 +16,19 @@ from .render import chosen, compile_engine, encode, with_sound
 LEAD, TAIL = 0.6, 1.4  # seconds of picture before the first word and after the last
 
 
+def once(said, at):
+    """One whole recitation of an ayah that the reciter started again or repeated: the last, or the one right after the Basmala"""
+    takes = []
+    for i in at:
+        if not takes or i != takes[-1][-1] + 1 or said[i]["word"] == 1:
+            takes.append([])
+        takes[-1].append(i)
+    every = {said[i]["word"] for i in at}
+    whole = [t for t in takes if {said[i]["word"] for i in t} == every]
+    opened = [t for t in whole if t[0] and said[t[0] - 1]["type"] == "quran" and said[t[0] - 1]["ayah"] < 1]
+    return (opened or whole or [at])[-1]
+
+
 def pick(info, ayahs):
     """The words of whole ayahs. Only ayah numbers are accepted, so a short can never start or end inside one."""
     m = re.fullmatch(r"(\d+):(\d+)(?:-(\d+))?", str(ayahs))
@@ -26,6 +39,8 @@ def pick(info, ayahs):
     at = [i for i, w in enumerate(all_words) if w["surah"] == s and a <= w["ayah"] <= b]
     if {all_words[i]["ayah"] for i in at} != set(range(a, b + 1)):
         raise SystemExit(f"{ayahs} is not all in this recording")
+    if a == b:
+        at = once(all_words, at)
     while a == 1 and at[0] and all_words[at[0] - 1]["surah"] == s and all_words[at[0] - 1]["ayah"] < 1:  # with the Basmala and isti'adha before the surah
         at.insert(0, at[0] - 1)
     words = all_words[at[0]:at[-1] + 1]
@@ -33,6 +48,12 @@ def pick(info, ayahs):
         raise SystemExit(f"{ayahs} was not recited in one go")
     before = all_words[at[0] - 1]["end"] if at[0] else 0.0
     after = all_words[at[-1] + 1]["start"] if at[-1] + 1 < len(all_words) else info["duration"]
+    if a == b:  # what was a repeat in the recording may be the only time here
+        seen, out = (-2, 0), []
+        for w in words:
+            out.append(dict(w, repeat=(w["ayah"], w["word"]) <= seen))
+            seen = max(seen, (w["ayah"], w["word"]))
+        words = out
     return (s, a, b), words, before, after
 
 

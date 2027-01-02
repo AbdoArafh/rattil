@@ -138,6 +138,15 @@ def passages(contents):
     return out
 
 
+def alone(words, a):
+    """When a short of only this ayah starts and ends: the reciter may have said it more than once"""
+    try:
+        said = short.pick(words, f"{a['surah']}:{a['ayah']}")[1]
+    except SystemExit:
+        return [a["start"], a["end"]]
+    return [said[0]["start"], said[-1]["end"]]
+
+
 def summary(path):
     """What the list of recordings shows"""
     plan, look, note = read(path / "plan.yaml", yaml.safe_load), read(path / "review.json"), read(path / "rattil.json") or {}
@@ -201,7 +210,7 @@ def details(name):
                 a["end"] = w["end"]
                 if not w["repeat"]:
                     a["text"].append(w["text"])
-        out["ayahs"] = [a | {"text": " ".join(a["text"])} for a in ayahs.values()]
+        out["ayahs"] = [a | {"text": " ".join(a["text"]), "alone": alone(words, a)} for a in ayahs.values()]
         code = audio.sha256(path / "quran-only.mp3")[:16]
         out["samples"] = (CACHE / f"{code}-sample-strong-{sound.VERSION}.mp3").exists()
         out["cleaned"] = [k for k in sound.SOUNDS if not sound.SOUNDS[k] or (CACHE / f"{code}-{k}-{sound.VERSION}.mp3").exists()]

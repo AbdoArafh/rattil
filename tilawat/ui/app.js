@@ -378,7 +378,7 @@ function video() {
   let [i, j] = S.range;
   const last = [...list.keys()].filter(k => k >= i && list[k].surah === list[i].surah);
   if (!last.includes(j)) j = S.range[1] = i;
-  const clip = list[j].end - list[i].start, ref = `${list[i].surah}:${list[i].ayah}-${list[j].ayah}`, want = () => JSON.stringify([kind, pick, kind === "vertical" && ref, S.reciter]);
+  const [start, end] = i === j ? list[i].alone : [list[i].start, list[j].end], clip = end - start, ref = `${list[i].surah}:${list[i].ayah}-${list[j].ayah}`, want = () => JSON.stringify([kind, pick, kind === "vertical" && ref, S.reciter]);
   const still = S.still?.of === want() ? media("videos", S.still.file) + "?" + S.still.stamp : null;
   const name = x => x[lang === "ar" ? 1 : 2];
   const body = extra => ({kind, template: pick, sound: S.sound, reciter: S.reciter, ayahs: ref, ...extra});
@@ -402,7 +402,7 @@ function video() {
       kind === "vertical" ? [h(".two", {}, h(".field", {}, h("label", {for: "a"}, t("from")), h("select", {id: "a", onchange: e => { S.range = [+e.target.value, Math.max(+e.target.value, j)]; redraw(); }}, [...list.keys()].map(k => opt(k, k === i)))),
         h(".field", {}, h("label", {for: "b"}, t("to")), h("select", {id: "b", onchange: e => { S.range = [i, +e.target.value]; redraw(); }}, last.map(k => opt(k, k === j))))),
         h("p", {class: "said quran " + r.riwayah, dir: "rtl", lang: "ar", translate: "no"}, list.slice(i, j + 1).map(a => a.text + " " + String(a.ayah).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d])).join(" ")),
-        h(".band", {}, h("p", {}, t("clip", {t: span(clip)})), playButton("clip", media("quran-only.mp3"), list[i].start, list[j].end)), clip > 90 ? h("p.dim", {}, t("long")) : null] : null,
+        h(".band", {}, h("p", {}, t("clip", {t: span(clip)})), playButton("clip", media("quran-only.mp3"), start, end)), clip > 90 ? h("p.dim", {}, t("long")) : null] : null,
       h(".field", {}, h("label", {for: "reciter"}, t("reciter")), h("input", {type: "text", id: "reciter", maxLength: 60, value: S.reciter, placeholder: t("reciterHint"), required: true, "aria-describedby": "need", oninput: e => { S.reciter = e.target.value; e.target.removeAttribute("aria-invalid"); $("#need").textContent = ""; }}), h("p.need", {id: "need", role: "alert"})),
       h(".band", {}, h("p", {}, t("soundIs", {s: t("v_" + S.sound)})), h("button.link", {onclick: () => { S.step = "sound"; draw(); }}, t("change"))),
       h("button.main", {disabled: running(), onclick: () => named() && make({})}, t(kind === "wide" ? "makeWide" : "makeVertical")))),
