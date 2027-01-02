@@ -198,7 +198,7 @@ def details(name):
         out["kept"] = [[s["source_start"], s["source_end"]] for s in words["segments"]]
     if words and out["state"] == "ready":
         out["length"] = words["duration"]
-        ayahs, before = {}, []
+        ayahs, before, written = {}, [], set()
         for w in words["words"]:
             if w["type"] == "quran" and w["ayah"] < 1:  # said before the surah: goes with its first ayah, as in short.pick
                 before.append(w)
@@ -208,8 +208,9 @@ def details(name):
                 before = []
                 a = ayahs.setdefault((w["surah"], w["ayah"]), {"surah": w["surah"], "ayah": w["ayah"], "start": w["start"], "text": []})
                 a["end"] = w["end"]
-                if not w["repeat"]:
+                if (w["surah"], w["ayah"], w["word"]) not in written:  # "repeat" is not enough: it starts anew in each kept part
                     a["text"].append(w["text"])
+                written.add((w["surah"], w["ayah"], w["word"]))
         out["ayahs"] = [a | {"text": " ".join(a["text"]), "alone": alone(words, a)} for a in ayahs.values()]
         code = audio.sha256(path / "quran-only.mp3")[:16]
         out["samples"] = (CACHE / f"{code}-sample-strong-{sound.VERSION}.mp3").exists()

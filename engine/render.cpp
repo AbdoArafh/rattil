@@ -498,7 +498,8 @@ int main(int argc, char** argv) {
                     float ph = rnd(seed + 99, i * 4), time = 9 + 11 * rnd(seed + 99, i * 4 + 1), c = ph + f.t / time; int turn = (int)c; float u = c - turn;
                     int id = seed + 200 + turn * 7; float R = 13 + 10 * rnd(id, i * 4), x0 = (i + 0.15f + 0.7f * rnd(id, i * 4 + 1)) / nr * f.w, w = 6 + 16 * rnd(id, i * 4 + 2), top = -0.1f + 0.35f * rnd(id, i * 4 + 3);
                     auto path = [&](float y) { return x0 + w * std::sin(y * 0.011f + ph * 40) + 0.4f * w * std::sin(y * 0.031f + ph * 90); };
-                    float go = u + 0.145f * std::sin(u * TAU) * std::sin(ph * 50) / 1.0f + 0.030f * std::sin(u * TAU * 5), start = top * f.h, y = start + go * (f.h * 1.15f - start), tail = std::min(620.0f, std::max(0.0f, y - start));
+                    // the speed is 1 + 0.30 cos + 0.68 cos: nearly still at times, but never below zero, as water does not climb
+                    float go = u + 0.30f / TAU * std::sin(u * TAU) * std::sin(ph * 50) + 0.68f / (5 * TAU) * std::sin(u * TAU * 5), start = top * f.h, y = start + go * (f.h * 1.15f - start), tail = std::min(620.0f, std::max(0.0f, y - start));
                     float seen = smooth(u * 14);
                     for (int Y = std::max(0, (int)(y - tail)); Y < std::min((float)f.h, y); Y++) {
                         float g = 1 - (y - Y) / 620, half = R * (0.35f + 0.5f * g), px = path(Y);
